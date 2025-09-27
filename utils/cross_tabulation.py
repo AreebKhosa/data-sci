@@ -4,7 +4,7 @@ from scipy.stats import chi2_contingency, fisher_exact
 from scipy.stats.contingency import association
 import plotly.graph_objects as go
 import plotly.express as px
-from typing import Dict, List, Tuple, Any, Optional
+from typing import Dict, List, Tuple, Any, Optional, Union, Literal
 
 class CrossTabulationAnalyzer:
     """
@@ -189,7 +189,7 @@ class CrossTabulationAnalyzer:
     
     @staticmethod
     def create_heatmap_contingency(df: pd.DataFrame, var1: str, var2: str, 
-                                  normalize: Optional[str] = None,
+                                  normalize: Optional[Literal['index', 'columns', 'all']] = None,
                                   title: Optional[str] = None) -> go.Figure:
         """
         Create a heatmap of the contingency table.
@@ -278,7 +278,7 @@ class CrossTabulationAnalyzer:
         return fig
     
     @staticmethod
-    def calculate_association_measures(df: pd.DataFrame, var1: str, var2: str) -> Dict[str, float]:
+    def calculate_association_measures(df: pd.DataFrame, var1: str, var2: str) -> Union[Dict[str, float], Dict[str, str]]:
         """
         Calculate various association measures between two categorical variables.
         
@@ -358,7 +358,7 @@ class CrossTabulationAnalyzer:
     
     @staticmethod
     def multi_way_crosstab(df: pd.DataFrame, variables: List[str], 
-                          normalize: Optional[str] = None) -> pd.DataFrame:
+                          normalize: Optional[Literal['index', 'columns', 'all']] = None) -> pd.DataFrame:
         """
         Create multi-way cross-tabulation for more than two variables.
         

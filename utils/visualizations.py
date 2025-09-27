@@ -329,12 +329,58 @@ class DataVisualizer:
         # Remove null values
         data = df[column].dropna()
         
-        # Create Q-Q plot using plotly figure factory
-        fig = ff.create_qq(data, title=title)
+        if len(data) == 0:
+            # Create empty figure with message
+            fig = go.Figure()
+            fig.add_annotation(
+                x=0.5, y=0.5,
+                xref="paper", yref="paper",
+                text="No data available for Q-Q plot",
+                showarrow=False,
+                font=dict(size=16)
+            )
+            fig.update_layout(title=title, height=500)
+            return fig
+        
+        # Create Q-Q plot manually using scipy
+        from scipy import stats
+        
+        # Calculate theoretical quantiles (normal distribution)
+        theoretical_quantiles = stats.norm.ppf(np.linspace(0.01, 0.99, len(data)))
+        
+        # Calculate sample quantiles
+        sample_quantiles = np.sort(data)
+        
+        # Create scatter plot
+        fig = go.Figure()
+        
+        # Add scatter points
+        fig.add_trace(go.Scatter(
+            x=theoretical_quantiles,
+            y=sample_quantiles,
+            mode='markers',
+            name='Sample vs Theoretical Quantiles',
+            marker=dict(color='blue', size=6)
+        ))
+        
+        # Add reference line (y=x)
+        min_val = min(theoretical_quantiles.min(), sample_quantiles.min())
+        max_val = max(theoretical_quantiles.max(), sample_quantiles.max())
+        fig.add_trace(go.Scatter(
+            x=[min_val, max_val],
+            y=[min_val, max_val],
+            mode='lines',
+            name='Perfect Normal',
+            line=dict(color='red', dash='dash')
+        ))
         
         fig.update_layout(
+            title=title,
+            xaxis_title='Theoretical Quantiles',
+            yaxis_title='Sample Quantiles',
             height=500,
-            template="plotly_white"
+            template="plotly_white",
+            showlegend=True
         )
         
         return fig
